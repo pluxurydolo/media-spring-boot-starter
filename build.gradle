@@ -1,4 +1,8 @@
+import static org.gradle.internal.os.OperatingSystem.LINUX
+import static org.gradle.internal.os.OperatingSystem.MAC_OS
+import static org.gradle.internal.os.OperatingSystem.WINDOWS
 import static org.jreleaser.model.Active.ALWAYS
+import org.gradle.internal.os.OperatingSystem
 
 plugins {
     id 'java-library'
@@ -114,7 +118,25 @@ dependencies {
 
     annotationProcessor 'org.springframework.boot:spring-boot-configuration-processor'
 
-    api "org.bytedeco:javacv-platform:$javaCvVersion"
+    implementation "org.bytedeco:javacv:$javaCvVersion"
+    implementation "org.bytedeco:javacpp:$javaCvVersion"
+    implementation "org.bytedeco:ffmpeg:$ffmpegVersion-$javaCvVersion"
+
+    String nativeClassifier = nativeClassifier()
+    runtimeOnly "org.bytedeco:javacpp:$javaCvVersion:${nativeClassifier}"
+    runtimeOnly "org.bytedeco:ffmpeg:$ffmpegVersion-$javaCvVersion:${nativeClassifier}"
 
     testImplementation 'org.springframework.boot:spring-boot-starter-webflux-test'
+}
+
+static String nativeClassifier() {
+    if (OperatingSystem.current() == WINDOWS) {
+        return 'windows-x86_64'
+    } else if (OperatingSystem.current() == LINUX) {
+        return 'linux-x86_64'
+    } else if (OperatingSystem.current() == MAC_OS) {
+        return 'macosx-x86_64'
+    } else {
+        return ''
+    }
 }
